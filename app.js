@@ -4,7 +4,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 // Use a URL do projeto e a chave PUBLISHABLE (sb_publishable_...) do Supabase.
 // Nunca coloque a chave SECRET ou SERVICE_ROLE neste arquivo.
 const SUPABASE_URL = "https://kdaesgzbshbriuirtuvw.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "COLE_AQUI_SUA_SUPABASE_PUBLISHABLE_KEY";
+const SUPABASE_PUBLISHABLE_KEY = "Csb_publishable_WMNvgjggOH1uRTJCrpf4Bg_F2HKyIKr";
 
 const statusBox = document.querySelector("#status");
 const form = document.querySelector("#login-form");
