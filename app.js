@@ -4,7 +4,7 @@ import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js
 // Use a URL do projeto e a chave PUBLISHABLE (sb_publishable_...) do Supabase.
 // Nunca coloque a chave SECRET ou SERVICE_ROLE neste arquivo.
 const SUPABASE_URL = "https://kdaesgzbshbriuirtuvw.supabase.co";
-const SUPABASE_PUBLISHABLE_KEY = "Csb_publishable_WMNvgjggOH1uRTJCrpf4Bg_F2HKyIKr";
+const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_WMNvgjggOH1uRTJCrpf4Bg_F2HKyIKr";
 
 const statusBox = document.querySelector("#status");
 const form = document.querySelector("#login-form");
@@ -16,7 +16,7 @@ function showStatus(message, type = "") {
   statusBox.className = `status ${type}`;
 }
 
-if (SUPABASE_PUBLISHABLE_KEY.startsWith("sb_publishable_WMNvgjggOH1uRTJCrpf4Bg_F2HKyIKr")) {
+if (SUPABASE_PUBLISHABLE_KEY.startsWith("COLE_AQUI")) {
   showStatus("Configure a chave Publishable do Supabase no arquivo app.js antes de testar.", "error");
 }
 
