@@ -1,72 +1,353 @@
+```html
 <!doctype html>
 <html lang="pt-BR">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101827"><title>Faltei 2.0 | Painel</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Faltei 2.0 | Painel</title>
+
   <link rel="stylesheet" href="./styles.css">
+
   <style>
-    body{background:#f3f6fb}.dashboard{min-height:100vh;display:grid;grid-template-columns:250px 1fr}
-    aside{background:#101827;color:#fff;padding:28px 20px}.side-brand{font:800 22px Manrope,sans-serif;margin:0 0 42px}
-    .side-brand span{color:#60a5fa}.nav-label{font-size:10px;color:#8291a8;letter-spacing:.15em;font-weight:700;margin:28px 10px 12px}
-    .nav-item{display:block;padding:12px 13px;border-radius:9px;color:#dbe5f3;font-size:13px;margin:4px 0}
-    .nav-item.active{background:#1e3a65;color:white}.main{padding:38px clamp(22px,5vw,65px)}
-    .top{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:38px}
-    .top h1{font-size:28px;color:#172033;letter-spacing:-1px}.top p{color:#667085;margin:8px 0 0;font-size:13px}
-    .logout{border:1px solid #dce2eb;background:white;border-radius:9px;padding:10px 14px;color:#344054;cursor:pointer;font-weight:700}
-    .welcome{background:linear-gradient(110deg,#1d4ed8,#2563eb);border-radius:16px;padding:28px;color:white}
-    .welcome h2{font-size:22px}.welcome p{color:#dbeafe;font-size:14px}
-    .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:22px}
-    .card{background:white;border:1px solid #e8edf4;border-radius:14px;padding:22px}.card small{color:#667085}.card h3{margin:12px 0 6px;font:700 17px Manrope}.card p{margin:0;color:#667085;font-size:12px;line-height:1.6}
-    @media(max-width:800px){.dashboard{grid-template-columns:1fr}aside{padding:18px}.side-brand{margin:0}.nav-label,.nav-item{display:none}.cards{grid-template-columns:1fr}.top h1{font-size:23px}}
-  </style>
-</head>
-<body>
-  <div class="dashboard">
-    <aside>
-      <div class="side-brand">FALTEI <span>2.0</span></div>
-      <div class="nav-label">ADMINISTRAÇÃO</div>
-      <div class="nav-item active">Visão geral</div>
-      <div class="nav-item">Professores</div>
-      <div class="nav-item">Alunos</div>
-      <div class="nav-item">Turmas</div>
-      <div class="nav-item">Unidades curriculares</div>
-    </aside>
-    <main class="main">
-      <header class="top">
-        <div><h1>Painel administrativo</h1><p>Gestão acadêmica e acompanhamento de frequência.</p></div>
-        <button class="logout" id="logout">Sair</button>
-      </header>
-      <section class="welcome">
-        <h2 id="welcome-title">Bem-vindo(a)!</h2>
-        <p>Seu ambiente administrativo do Faltei 2.0 está preparado.</p>
-      </section>
-      <section class="cards">
-        <article class="card"><small>GESTÃO</small><h3>Professores</h3><p>Cadastro, convites, edição e situação dos professores.</p></article>
-        <article class="card"><small>GESTÃO</small><h3>Unidades curriculares</h3><p>Organização e manutenção das UCs cadastradas.</p></article>
-        <article class="card"><small>GESTÃO</small><h3>Turmas</h3><p>Cadastro de turmas e associação com professores e UCs.</p></article>
-      </section>
-    </main>
-  </div>
-  <script type="module">
-    import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
-    const URL = "https://kdaesgzbshbriuirtuvw.supabase.co";
-    const KEY = "sb_publishable_WMNvgjggOH1uRTJCrpf4Bg_F2HKyIKr";
-    const supabase = createClient(URL, KEY);
-    const { data: { session } } = await supabase.auth.getSession();
-    if (!session) location.replace("./index.html");
-    else {
-      const { data: profile } = await supabase.from("profiles").select("full_name, role, active").eq("id", session.user.id).maybeSingle();
-      if (!profile || profile.role !== "admin" || !profile.active) {
-        await supabase.auth.signOut();
-        location.replace("./index.html");
-      } else {
-        document.querySelector("#welcome-title").textContent = `Bem-vindo(a), ${profile.full_name || "administrador"}!`;
+    body {
+      background: #f3f6fb;
+    }
+
+    .dashboard {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 250px 1fr;
+    }
+
+    aside {
+      background: #101827;
+      color: #fff;
+      padding: 28px 20px;
+    }
+
+    .side-brand {
+      font: 800 22px Manrope, sans-serif;
+      margin: 0 0 42px;
+    }
+
+    .side-brand span {
+      color: #60a5fa;
+    }
+
+    .nav-label {
+      font-size: 10px;
+      color: #8291a8;
+      letter-spacing: .15em;
+      font-weight: 700;
+      margin: 28px 10px 12px;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 12px 13px;
+      border-radius: 9px;
+      color: #dbe5f3;
+      font-size: 13px;
+      margin: 4px 0;
+      text-decoration: none;
+      transition: background .2s;
+    }
+
+    .nav-item:hover {
+      background: #1b2b43;
+    }
+
+    .nav-item.active {
+      background: #1e3a65;
+      color: white;
+    }
+
+    .main {
+      padding: 38px clamp(22px, 5vw, 65px);
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 38px;
+    }
+
+    .top h1 {
+      font-size: 28px;
+      color: #172033;
+      letter-spacing: -1px;
+    }
+
+    .top p {
+      color: #667085;
+      margin: 8px 0 0;
+      font-size: 13px;
+    }
+
+    .logout {
+      border: 1px solid #dce2eb;
+      background: white;
+      border-radius: 9px;
+      padding: 10px 14px;
+      color: #344054;
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .welcome {
+      background: linear-gradient(110deg, #1d4ed8, #2563eb);
+      border-radius: 16px;
+      padding: 28px;
+      color: white;
+    }
+
+    .welcome h2 {
+      font-size: 22px;
+    }
+
+    .welcome p {
+      color: #dbeafe;
+      font-size: 14px;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-top: 22px;
+    }
+
+    .card {
+      display: block;
+      background: white;
+      border: 1px solid #e8edf4;
+      border-radius: 14px;
+      padding: 22px;
+      text-decoration: none;
+      color: inherit;
+      transition: transform .2s, box-shadow .2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 22px #10182712;
+    }
+
+    .card small {
+      color: #667085;
+    }
+
+    .card h3 {
+      margin: 12px 0 6px;
+      font: 700 17px Manrope, sans-serif;
+    }
+
+    .card p {
+      margin: 0;
+      color: #667085;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    @media(max-width: 800px) {
+      .dashboard {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        padding: 18px;
+      }
+
+      .side-brand {
+        margin: 0;
+      }
+
+      .nav-label {
+        margin-top: 18px;
+      }
+
+      .nav-item {
+        display: inline-block;
+        margin: 5px 3px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .top h1 {
+        font-size: 23px;
       }
     }
-    document.querySelector("#logout").addEventListener("click", async () => {
+  </style>
+</head>
+
+<body>
+
+<div class="dashboard">
+
+  <aside>
+
+    <div class="side-brand">
+      FALTEI <span>2.0</span>
+    </div>
+
+    <div class="nav-label">ADMINISTRAÇÃO</div>
+
+    <a class="nav-item active" href="./painel.html">
+      Visão geral
+    </a>
+
+    <a class="nav-item" href="./professores.html">
+      Professores
+    </a>
+
+    <a class="nav-item" href="./alunos.html">
+      Alunos
+    </a>
+
+    <a class="nav-item" href="./turmas.html">
+      Turmas
+    </a>
+
+    <a class="nav-item" href="./unidades-curriculares.html">
+      Unidades curriculares
+    </a>
+
+  </aside>
+
+  <main class="main">
+
+    <header class="top">
+
+      <div>
+        <h1>Painel administrativo</h1>
+        <p>Gestão acadêmica e acompanhamento de frequência.</p>
+      </div>
+
+      <button class="logout" id="logout">
+        Sair
+      </button>
+
+    </header>
+
+    <section class="welcome">
+
+      <h2 id="welcome-title">
+        Bem-vindo(a)!
+      </h2>
+
+      <p>
+        Seu ambiente administrativo do Faltei 2.0 está preparado.
+      </p>
+
+    </section>
+
+    <section class="cards">
+
+      <a class="card" href="./professores.html">
+        <small>GESTÃO</small>
+        <h3>Professores</h3>
+        <p>
+          Cadastro, convites, edição e situação dos professores.
+        </p>
+      </a>
+
+      <a class="card" href="./unidades-curriculares.html">
+        <small>GESTÃO</small>
+        <h3>Unidades curriculares</h3>
+        <p>
+          Organização e manutenção das UCs cadastradas.
+        </p>
+      </a>
+
+      <a class="card" href="./turmas.html">
+        <small>GESTÃO</small>
+        <h3>Turmas</h3>
+        <p>
+          Cadastro de turmas e associação com professores e UCs.
+        </p>
+      </a>
+
+    </section>
+
+  </main>
+
+</div>
+
+<script type="module">
+
+  import {
+    createClient
+  } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  const SUPABASE_URL =
+    "https://kdaesgzbshbriuirtuvw.supabase.co";
+
+  const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_WMNvgjggOH1uRTJCrpf4Bg_F2HKyIKr";
+
+  const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  // Verificar sessão
+  const {
+    data: { session },
+    error: sessionError
+  } = await supabase.auth.getSession();
+
+  if (sessionError || !session) {
+
+    location.replace("./index.html");
+
+  } else {
+
+    // Validar perfil administrativo
+    const { data: profile, error } = await supabase
+      .from("profiles")
+      .select("full_name, role, active")
+      .eq("id", session.user.id)
+      .maybeSingle();
+
+    if (
+      error ||
+      !profile ||
+      profile.role !== "admin" ||
+      profile.active !== true
+    ) {
+
       await supabase.auth.signOut();
+
       location.replace("./index.html");
-    });
-  </script>
+
+    } else {
+
+      document.querySelector("#welcome-title").textContent =
+        `Bem-vindo(a), ${profile.full_name || "administrador"}!`;
+
+    }
+
+  }
+
+  // Encerrar sessão
+  document.querySelector("#logout").addEventListener(
+    "click",
+    async () => {
+
+      await supabase.auth.signOut();
+
+      location.replace("./index.html");
+
+    }
+  );
+
+</script>
+
 </body>
 </html>
+```
