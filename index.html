@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Faltei 2.0 | Acesso</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <section class="brand-panel">
+      <div class="brand-mark" aria-hidden="true">F2</div>
+      <p class="eyebrow">GESTÃO ACADÊMICA</p>
+      <h1>Faltei <span>2.0</span></h1>
+      <p class="brand-copy">Acompanhe aulas, turmas e frequência em um só lugar.</p>
+      <div class="brand-footer">Organização • Transparência • Acompanhamento</div>
+    </section>
+
+    <section class="login-panel">
+      <div class="login-card">
+        <div class="mobile-mark">F2</div>
+        <p class="eyebrow dark">BEM-VINDO(A)</p>
+        <h2>Acesse sua conta</h2>
+        <p class="muted">Entre com seu e-mail e senha cadastrados.</p>
+
+        <form id="login-form">
+          <label for="email">E-mail</label>
+          <input id="email" name="email" type="email" autocomplete="username"
+                 placeholder="seu.email@exemplo.com" required maxlength="254">
+
+          <div class="password-label">
+            <label for="password">Senha</label>
+            <button type="button" class="text-button" id="toggle-password">Mostrar</button>
+          </div>
+          <input id="password" name="password" type="password"
+                 autocomplete="current-password" placeholder="Digite sua senha" required>
+
+          <button class="primary-button" id="login-button" type="submit">
+            <span class="button-label">Entrar no portal</span>
+            <span class="spinner" aria-hidden="true"></span>
+          </button>
+          <div id="status" class="status" role="status" aria-live="polite"></div>
+        </form>
+
+        <button type="button" id="forgot-password" class="forgot-button">Esqueci minha senha</button>
+        <p class="security-note"><span aria-hidden="true">🔒</span> Acesso protegido pelo Supabase.</p>
+      </div>
+      <footer>Faltei 2.0 · Sistema de Gestão de Frequência</footer>
+    </section>
+  </main>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
