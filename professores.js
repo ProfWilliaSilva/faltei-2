@@ -1,287 +1,185 @@
-
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
-// CONFIGURAÇÃO SUPABASE
 const SUPABASE_URL = "https://kdaesgzbshbriuirtuvw.supabase.co";
 const SUPABASE_PUBLISHABLE_KEY = "sb_publishable_WMNvgjggOH1uRTJCrpf4Bg_F2HKyIKr";
-
-const supabase = createClient(
-  SUPABASE_URL,
-  SUPABASE_PUBLISHABLE_KEY
-);
+const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
 const tbody = document.querySelector("#body");
 const msg = document.querySelector("#msg");
 const modal = document.querySelector("#modal");
-
+const form = document.querySelector("#teacher-form");
+const formMessage = document.querySelector("#form-message");
+const saveButton = document.querySelector("#save-teacher");
+const modalTitle = modal.querySelector("h2");
+const modalDescription = modal.querySelector(".dialog > p");
+const emailInput = document.querySelector("#email");
 let rows = [];
-let submitting = false;
+let mode = "create";
+let editingId = null;
+let busy = false;
 
-// PROTEÇÃO CONTRA HTML INDESEJADO
-const esc = value =>
-  String(value ?? "").replace(/[&<>"']/g, char => ({
-    "&": "&amp;",
-    "<": "&lt;",
-    ">": "&gt;",
-    '"': "&quot;",
-    "'": "&#39;"
-  })[char]);
+const esc = value => String(value ?? "").replace(/[&<>"']/g, c => ({
+  "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+})[c]);
 
-// MENSAGENS
 function showMessage(text, success = false) {
   msg.textContent = text;
   msg.style.color = success ? "#027a48" : "#b42318";
 }
 
-// VERIFICAR ADMINISTRADOR
-async function checkAdmin() {
-  const {
-    data: { session },
-    error: sessionError
-  } = await supabase.auth.getSession();
-
-  if (sessionError || !session) {
+async function getAdminSession() {
+  const { data: { session }, error } = await supabase.auth.getSession();
+  if (error || !session) {
     location.replace("./index.html");
-    return false;
+    return null;
   }
-
-  const { data: profile, error } = await supabase
-    .from("profiles")
-    .select("role, active")
-    .eq("id", session.user.id)
-    .maybeSingle();
-
-  if (
-    error ||
-    !profile ||
-    profile.role !== "admin" ||
-    profile.active !== true
-  ) {
+  const { data: me, error: meError } = await supabase
+    .from("profiles").select("role,active").eq("id", session.user.id).maybeSingle();
+  if (meError || !me || me.role !== "admin" || me.active !== true) {
     await supabase.auth.signOut();
     location.replace("./index.html");
-    return false;
+    return null;
   }
-
-  return true;
+  return session;
 }
 
-// CARREGAR PROFESSORES
 async function load() {
-  tbody.innerHTML =
-    '<tr><td colspan="4" class="empty">Carregando...</td></tr>';
-
+  tbody.innerHTML = '<tr><td colspan="5" class="empty">Carregando...</td></tr>';
   showMessage("");
-
-  if (!(await checkAdmin())) return;
-
+  const session = await getAdminSession();
+  if (!session) return;
   const { data: profiles, error } = await supabase
-    .from("profiles")
-    .select("id, full_name, email, active")
-    .eq("role", "teacher")
-    .order("full_name");
-
+    .from("profiles").select("id,full_name,email,active")
+    .eq("role", "teacher").order("full_name");
   if (error) {
-    tbody.innerHTML =
-      '<tr><td colspan="4" class="empty">Falha ao carregar professores.</td></tr>';
-
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">Falha ao carregar professores.</td></tr>';
     showMessage(error.message);
     return;
   }
-
-  const ids = (profiles || []).map(item => item.id);
-
+  const ids = (profiles || []).map(p => p.id);
   let teachers = [];
-
-  if (ids.length > 0) {
-    const { data, error: teacherError } = await supabase
-      .from("teachers")
-      .select("id, employee_code")
-      .in("id", ids);
-
-    if (teacherError) {
-      showMessage(teacherError.message);
-      return;
-    }
-
-    teachers = data || [];
+  if (ids.length) {
+    const result = await supabase.from("teachers").select("id,employee_code").in("id", ids);
+    if (result.error) { showMessage(result.error.message); return; }
+    teachers = result.data || [];
   }
-
-  const codes = new Map(
-    teachers.map(item => [item.id, item.employee_code])
-  );
-
-  rows = (profiles || []).map(profile => ({
-    ...profile,
-    employee_code: codes.get(profile.id) || ""
-  }));
-
+  const codes = new Map(teachers.map(t => [t.id, t.employee_code || ""]));
+  rows = (profiles || []).map(p => ({ ...p, employee_code: codes.get(p.id) || "" }));
   render();
 }
 
-// EXIBIR LISTAGEM
 function render() {
-  const search = document
-    .querySelector("#search")
-    .value.trim()
-    .toLowerCase();
-
-  const filtered = rows.filter(item =>
-    [
-      item.full_name,
-      item.email,
-      item.employee_code
-    ].some(value =>
-      String(value || "").toLowerCase().includes(search)
-    )
-  );
-
-  if (!filtered.length) {
-    tbody.innerHTML =
-      '<tr><td colspan="4" class="empty">Nenhum professor encontrado.</td></tr>';
+  const q = document.querySelector("#search").value.trim().toLowerCase();
+  const found = rows.filter(p => [p.full_name,p.email,p.employee_code]
+    .some(v => String(v || "").toLowerCase().includes(q)));
+  if (!found.length) {
+    tbody.innerHTML = '<tr><td colspan="5" class="empty">Nenhum professor encontrado.</td></tr>';
     return;
   }
-
-  tbody.innerHTML = filtered.map(item => `
+  tbody.innerHTML = found.map(p => `
     <tr>
-      <td><b>${esc(item.full_name)}</b></td>
-      <td>${esc(item.email)}</td>
-      <td>${esc(item.employee_code || "—")}</td>
-      <td>
-        <span class="pill ${item.active ? "on" : "off"}">
-          ${item.active ? "Ativo" : "Inativo"}
-        </span>
-      </td>
-    </tr>
-  `).join("");
+      <td><strong>${esc(p.full_name)}</strong></td>
+      <td>${esc(p.email)}</td>
+      <td>${esc(p.employee_code || "—")}</td>
+      <td><span class="pill ${p.active ? "on" : "off"}">${p.active ? "Ativo" : "Bloqueado"}</span></td>
+      <td><div class="row-actions">
+        <button type="button" class="btn-small btn-edit" data-action="edit" data-id="${esc(p.id)}">Editar</button>
+        <button type="button" class="btn-small ${p.active ? "btn-block" : "btn-activate"}" data-action="toggle" data-id="${esc(p.id)}">${p.active ? "Bloquear" : "Reativar"}</button>
+      </div></td>
+    </tr>`).join("");
 }
 
-// ABRIR FORMULÁRIO
-function openModal() {
-  document.querySelector("#teacher-form").reset();
-  showMessage("");
+function openCreate() {
+  mode = "create"; editingId = null; form.reset();
+  modalTitle.textContent = "Cadastrar professor";
+  modalDescription.textContent = "Informe os dados do professor. Um convite de acesso será enviado para o e-mail cadastrado.";
+  emailInput.readOnly = false; emailInput.classList.remove("readonly");
+  saveButton.textContent = "Cadastrar e enviar convite";
+  formMessage.textContent = ""; formMessage.style.color = "#667085";
   modal.classList.add("open");
 }
 
-// FECHAR FORMULÁRIO
-function closeModal() {
-  if (submitting) return;
-  modal.classList.remove("open");
+function openEdit(p) {
+  mode = "edit"; editingId = p.id; form.reset();
+  document.querySelector("#full-name").value = p.full_name || "";
+  emailInput.value = p.email || "";
+  emailInput.readOnly = true; emailInput.classList.add("readonly");
+  document.querySelector("#employee-code").value = p.employee_code || "";
+  modalTitle.textContent = "Editar professor";
+  modalDescription.textContent = "Atualize o nome e o código funcional. O e-mail de acesso não pode ser alterado nesta tela.";
+  saveButton.textContent = "Salvar alterações";
+  formMessage.textContent = ""; formMessage.style.color = "#667085";
+  modal.classList.add("open");
 }
 
-// CADASTRAR PROFESSOR
-async function registerTeacher(event) {
+function closeModal() { if (!busy) modal.classList.remove("open"); }
+
+async function invokeAdmin(payload) {
+  const session = await getAdminSession();
+  if (!session) throw new Error("Sessão administrativa não encontrada.");
+  const { data, error } = await supabase.functions.invoke("gerenciar-professores", { body: payload });
+  if (error) {
+    let detail = error.message;
+    if (error.context && typeof error.context.json === "function") {
+      try { const body = await error.context.json(); detail = body.error || body.message || detail; if (body.details) detail += "\n" + body.details; } catch {}
+    }
+    throw new Error(detail);
+  }
+  if (!data?.success) throw new Error(data?.error || "A operação não foi concluída.");
+  return data;
+}
+
+form.addEventListener("submit", async event => {
   event.preventDefault();
-
-  if (submitting) return;
-
-  const fullName = document
-    .querySelector("#full-name")
-    .value.trim();
-
-  const email = document
-    .querySelector("#email")
-    .value.trim()
-    .toLowerCase();
-
-  const employeeCode = document
-    .querySelector("#employee-code")
-    .value.trim();
-
-  const button = document.querySelector("#save-teacher");
-  const feedback = document.querySelector("#form-message");
-
-  feedback.textContent = "";
-
-  if (!fullName || !email) {
-    feedback.textContent = "Preencha o nome e o e-mail.";
-    return;
-  }
-
-  submitting = true;
-  button.disabled = true;
-  button.textContent = "Enviando convite...";
-
+  if (busy) return;
+  const full_name = document.querySelector("#full-name").value.trim();
+  const email = emailInput.value.trim().toLowerCase();
+  const employee_code = document.querySelector("#employee-code").value.trim() || null;
+  formMessage.textContent = "";
+  busy = true; saveButton.disabled = true;
+  saveButton.textContent = mode === "edit" ? "Salvando..." : "Cadastrando...";
   try {
-    // Confirma a sessão antes de chamar a Edge Function.
-    const {
-      data: { session },
-      error: sessionError
-    } = await supabase.auth.getSession();
-
-    if (sessionError || !session) {
-      throw new Error("Sua sessão expirou. Entre novamente no portal.");
+    if (!full_name) throw new Error("Informe o nome completo.");
+    let result;
+    if (mode === "edit") {
+      result = await invokeAdmin({ action: "update", teacher_id: editingId, full_name, employee_code });
+    } else {
+      result = await invokeAdmin({ full_name, email, employee_code });
     }
-
-    // Chamada autenticada: o SDK envia o JWT da sessão.
-    const { data, error } = await supabase.functions.invoke(
-      "gerenciar-professores",
-      {
-        body: {
-          full_name: fullName,
-          email: email,
-          employee_code: employeeCode || null
-        }
-      }
-    );
-
-    if (error) {
-      let details = error.message;
-
-      if (error.context) {
-        try {
-          const response = await error.context.json();
-          details = response.error || response.message || details;
-        } catch {
-          // Mantém a mensagem original.
-        }
-      }
-
-      throw new Error(details);
-    }
-
-    if (!data || data.success !== true) {
-      throw new Error(data?.error || "Não foi possível cadastrar o professor.");
-    }
-
-    feedback.style.color = "#027a48";
-    feedback.textContent =
-      data.message || "Professor cadastrado com sucesso!";
-
-    document.querySelector("#teacher-form").reset();
-
+    formMessage.style.color = "#166534";
+    formMessage.textContent = result.message || "Operação concluída com sucesso.";
     await load();
-
-    setTimeout(() => {
-      modal.classList.remove("open");
-      feedback.textContent = "";
-    }, 1800);
-
-  } catch (error) {
-    console.error("Erro no cadastro:", error);
-
-    feedback.style.color = "#b42318";
-    feedback.textContent = error.message ||
-      "Erro ao cadastrar professor.";
-
+    setTimeout(() => { modal.classList.remove("open"); formMessage.textContent = ""; }, 1200);
+  } catch (err) {
+    formMessage.style.color = "#b42318";
+    formMessage.textContent = err.message || "Erro ao salvar.";
   } finally {
-    submitting = false;
-    button.disabled = false;
-    button.textContent = "Cadastrar e enviar convite";
+    busy = false; saveButton.disabled = false;
+    saveButton.textContent = mode === "edit" ? "Salvar alterações" : "Cadastrar e enviar convite";
   }
-}
+});
 
-// EVENTOS
+tbody.addEventListener("click", async event => {
+  const button = event.target.closest("button[data-action]");
+  if (!button || busy) return;
+  const p = rows.find(item => item.id === button.dataset.id);
+  if (!p) return;
+  if (button.dataset.action === "edit") { openEdit(p); return; }
+  const activate = !p.active;
+  const verb = activate ? "reativar" : "bloquear";
+  if (!confirm(`Confirma ${verb} o acesso de ${p.full_name}? O histórico acadêmico será preservado.`)) return;
+  busy = true; button.disabled = true;
+  try {
+    const result = await invokeAdmin({ action: "set_active", teacher_id: p.id, active: activate });
+    showMessage(result.message || "Situação atualizada.", true);
+    await load();
+  } catch (err) {
+    showMessage(err.message || "Não foi possível alterar a situação.");
+  } finally { busy = false; }
+});
+
 document.querySelector("#search").addEventListener("input", render);
-
 document.querySelector("#refresh").addEventListener("click", load);
-
-document.querySelector("#new").addEventListener("click", openModal);
-
+document.querySelector("#new").addEventListener("click", openCreate);
 document.querySelector("#close").addEventListener("click", closeModal);
-
-document
-  .querySelector("#teacher-form")
-  .addEventListener("submit", registerTeacher);
-
-// INICIALIZAÇÃO
 load();
