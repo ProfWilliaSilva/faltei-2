@@ -1,63 +1,558 @@
 
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101827">
+  <title>Faltei 2.0 | Professores</title>
+  <link rel="stylesheet" href="./styles.css">
+
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: #f3f6fb;
+      color: #172033;
+      font-family: Arial, sans-serif;
+    }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+    }
+
+    aside {
+      background: #101827;
+      color: white;
+      padding: 25px 16px;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 45px;
+    }
+
+    .brand span { color: #60a5fa; }
+
+    .nav-item {
+      display: block;
+      color: #dbe5f3;
+      text-decoration: none;
+      padding: 12px;
+      margin: 5px 0;
+      border-radius: 9px;
+      font-size: 13px;
+    }
+
+    .nav-item.active,
+    .nav-item:hover {
+      background: #1e3a65;
+      color: white;
+    }
+
+    main {
+      padding: 35px clamp(18px, 4vw, 55px);
+      min-width: 0;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 28px;
+    }
+
+    h1 { margin: 0; font-size: 28px; }
+    .subtitle { color: #667085; font-size: 13px; }
+
+    button {
+      cursor: pointer;
+      border: 0;
+      border-radius: 9px;
+      padding: 11px 16px;
+      font-weight: 700;
+    }
+
+    .primary {
+      background: #365be8;
+      color: white;
+    }
+
+    .secondary {
+      background: white;
+      color: #344054;
+      border: 1px solid #dce2eb;
+    }
+
+    .notice {
+      background: #fff9e9;
+      border: 1px solid #f0d98d;
+      color: #80651d;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 12px;
+      margin-bottom: 20px;
+      line-height: 1.5;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 12px;
+      margin-bottom: 17px;
+      flex-wrap: wrap;
+    }
+
+    input {
+      border: 1px solid #dce2eb;
+      border-radius: 9px;
+      padding: 12px;
+      font-size: 14px;
+      width: 100%;
+      outline: none;
+    }
+
+    input:focus {
+      border-color: #365be8;
+      box-shadow: 0 0 0 3px #365be822;
+    }
+
+    #search {
+      max-width: 400px;
+      background: white;
+    }
+
+    .table-wrap {
+      background: white;
+      border: 1px solid #e8edf4;
+      border-radius: 13px;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      padding: 15px;
+      text-align: left;
+      border-bottom: 1px solid #edf0f5;
+      font-size: 13px;
+    }
+
+    th {
+      color: #667085;
+      font-size: 11px;
+      text-transform: uppercase;
+    }
+
+    .empty {
+      text-align: center;
+      color: #667085;
+      padding: 30px;
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .on { background: #dcfce7; color: #166534; }
+    .off { background: #fee2e2; color: #991b1b; }
+
+    #msg {
+      margin: 12px 0;
+      font-size: 13px;
+      color: #b42318;
+      white-space: pre-wrap;
+    }
+
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: #10182799;
+      z-index: 10;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+
+    .modal.open { display: flex; }
+
+    .dialog {
+      background: white;
+      width: 100%;
+      max-width: 520px;
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: 0 20px 60px #0002;
+    }
+
+    .dialog h2 { margin-top: 0; }
+
+    .dialog p {
+      color: #667085;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    .field { margin: 16px 0; }
+
+    .field label {
+      display: block;
+      margin-bottom: 7px;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 22px;
+    }
+
+    #form-message {
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+
+    @media(max-width: 800px) {
+      .layout { grid-template-columns: 1fr; }
+      aside { padding: 15px; }
+      .brand { margin: 0 0 12px; }
+      main { padding: 22px 15px; }
+      h1 { font-size: 23px; }
+      .top { align-items: flex-start; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="layout">
+
+  <aside>
+    <div class="brand">FALTEI <span>2.0</span></div>
+    <a class="nav-item" href="./painel.html">Visão geral</a>
+    <a class="nav-item active" href="./professores.html">Professores</a>
+  </aside>
+
+  <main>
+    <header class="top">
+      <div>
+        <h1>Professores</h1>
+        <p class="subtitle">Gerencie os acessos e consulte os professores cadastrados.</p>
+      </div>
+      <button class="primary" id="new">+ Novo professor</button>
+    </header>
+
+    <div class="notice">
+      <strong>Preservação do histórico:</strong>
+      a desativação de professores deverá ser lógica.
+      Aulas, frequências e demais registros históricos serão preservados.
+    </div>
+
+    <div class="toolbar">
+      <input id="search" type="search"
+        placeholder="Pesquisar nome, e-mail ou código...">
+      <button class="secondary" id="refresh">Atualizar lista</button>
+    </div>
+
+    <div id="msg" role="status"></div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Professor</th>
+            <th>E-mail</th>
+            <th>Código funcional</th>
+            <th>Situação</th>
+          </tr>
+        </thead>
+        <tbody id="body">
+          <tr><td colspan="4" class="empty">Carregando...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</div>
+
 <div class="modal" id="modal">
   <section class="dialog">
-
     <h2>Cadastrar professor</h2>
-
     <p>
       Informe os dados do professor. Um convite de acesso
       será enviado para o e-mail cadastrado.
     </p>
 
     <form id="teacher-form">
+      <div class="field">
+        <label for="full-name">Nome completo</label>
+        <input id="full-name" type="text" maxlength="150"
+          placeholder="Nome do professor" required>
+      </div>
 
-      <label for="full-name">Nome completo</label>
-      <input
-        id="full-name"
-        type="text"
-        maxlength="150"
-        placeholder="Nome do professor"
-        required
-      >
+      <div class="field">
+        <label for="email">E-mail institucional</label>
+        <input id="email" type="email" maxlength="254"
+          placeholder="professor@instituicao.edu.br" required>
+      </div>
 
-      <label for="email">E-mail institucional</label>
-      <input
-        id="email"
-        type="email"
-        maxlength="254"
-        placeholder="professor@instituicao.edu.br"
-        required
-      >
-
-      <label for="employee-code">Código funcional</label>
-      <input
-        id="employee-code"
-        type="text"
-        maxlength="50"
-        placeholder="Opcional"
-      >
+      <div class="field">
+        <label for="employee-code">Código funcional</label>
+        <input id="employee-code" type="text" maxlength="50"
+          placeholder="Opcional">
+      </div>
 
       <p id="form-message" role="status"></p>
 
       <div class="actions">
-        <button
-          type="button"
-          class="btn light"
-          id="close"
-        >
-          Fechar
-        </button>
-
-        <button
-          type="submit"
-          class="btn"
-          id="save-teacher"
-        >
+        <button type="button" class="secondary" id="close">Fechar</button>
+        <button type="submit" class="primary" id="save-teacher">
           Cadastrar e enviar convite
         </button>
       </div>
-
     </form>
-
   </section>
 </div>
+
+<script type="module">
+  import { createClient } from
+    "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
+
+  const SUPABASE_URL = "https://kdaesgzbshbriuirtuvw.supabase.co";
+  const SUPABASE_PUBLISHABLE_KEY =
+    "sb_publishable_WMNvgjggOH1uRTJCrpf4Bg_F2HKyIKr";
+
+  const supabase = createClient(
+    SUPABASE_URL,
+    SUPABASE_PUBLISHABLE_KEY
+  );
+
+  const tbody = document.querySelector("#body");
+  const msg = document.querySelector("#msg");
+  const modal = document.querySelector("#modal");
+  const formMessage = document.querySelector("#form-message");
+  const saveButton = document.querySelector("#save-teacher");
+
+  let rows = [];
+
+  const esc = value => String(value ?? "").replace(
+    /[&<>"']/g,
+    char => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[char])
+  );
+
+  async function getAdminSession() {
+    const { data: { session }, error } =
+      await supabase.auth.getSession();
+
+    if (error || !session) {
+      location.replace("./index.html");
+      return null;
+    }
+
+    const { data: me, error: profileError } = await supabase
+      .from("profiles")
+      .select("role, active")
+      .eq("id", session.user.id)
+      .maybeSingle();
+
+    if (
+      profileError ||
+      !me ||
+      me.role !== "admin" ||
+      me.active !== true
+    ) {
+      await supabase.auth.signOut();
+      location.replace("./index.html");
+      return null;
+    }
+
+    return session;
+  }
+
+  async function load() {
+    tbody.innerHTML =
+      '<tr><td colspan="4" class="empty">Carregando...</td></tr>';
+    msg.textContent = "";
+
+    const session = await getAdminSession();
+    if (!session) return;
+
+    const { data: profiles, error } = await supabase
+      .from("profiles")
+      .select("id, full_name, email, active")
+      .eq("role", "teacher")
+      .order("full_name");
+
+    if (error) {
+      tbody.innerHTML =
+        '<tr><td colspan="4" class="empty">Falha ao carregar professores.</td></tr>';
+      msg.textContent = error.message;
+      return;
+    }
+
+    const ids = (profiles || []).map(p => p.id);
+    let teachers = [];
+
+    if (ids.length) {
+      const result = await supabase
+        .from("teachers")
+        .select("id, employee_code")
+        .in("id", ids);
+
+      if (result.error) {
+        msg.textContent = result.error.message;
+        return;
+      }
+
+      teachers = result.data || [];
+    }
+
+    const codes = new Map(
+      teachers.map(t => [t.id, t.employee_code])
+    );
+
+    rows = (profiles || []).map(p => ({
+      ...p,
+      employee_code: codes.get(p.id) || ""
+    }));
+
+    render();
+  }
+
+  function render() {
+    const query = document.querySelector("#search")
+      .value.trim().toLowerCase();
+
+    const found = rows.filter(p =>
+      [p.full_name, p.email, p.employee_code]
+        .some(v => String(v || "").toLowerCase().includes(query))
+    );
+
+    tbody.innerHTML = found.length
+      ? found.map(p => `
+        <tr>
+          <td><strong>${esc(p.full_name)}</strong></td>
+          <td>${esc(p.email)}</td>
+          <td>${esc(p.employee_code || "—")}</td>
+          <td>
+            <span class="pill ${p.active ? "on" : "off"}">
+              ${p.active ? "Ativo" : "Inativo"}
+            </span>
+          </td>
+        </tr>
+      `).join("")
+      : '<tr><td colspan="4" class="empty">Nenhum professor encontrado.</td></tr>';
+  }
+
+  document.querySelector("#search")
+    .addEventListener("input", render);
+
+  document.querySelector("#refresh")
+    .addEventListener("click", load);
+
+  document.querySelector("#new")
+    .addEventListener("click", () => {
+      formMessage.textContent = "";
+      document.querySelector("#teacher-form").reset();
+      modal.classList.add("open");
+    });
+
+  document.querySelector("#close")
+    .addEventListener("click", () => {
+      modal.classList.remove("open");
+    });
+
+  document.querySelector("#teacher-form")
+    .addEventListener("submit", async event => {
+      event.preventDefault();
+
+      formMessage.textContent = "";
+      saveButton.disabled = true;
+      saveButton.textContent = "Cadastrando...";
+
+      try {
+        const session = await getAdminSession();
+        if (!session) return;
+
+        const full_name = document.querySelector("#full-name")
+          .value.trim();
+
+        const email = document.querySelector("#email")
+          .value.trim().toLowerCase();
+
+        const employee_code = document.querySelector("#employee-code")
+          .value.trim() || null;
+
+        const { data, error } = await supabase.functions.invoke(
+          "gerenciar-professores",
+          {
+            body: { full_name, email, employee_code },
+            headers: {
+              Authorization: `Bearer ${session.access_token}`
+            }
+          }
+        );
+
+        if (error) {
+          let detail = error.message;
+
+          try {
+            const response = error.context;
+            if (response && typeof response.json === "function") {
+              const body = await response.json();
+              detail = body.error || body.message || detail;
+              if (body.details) detail += "\n" + body.details;
+            }
+          } catch (_) {}
+
+          throw new Error(detail);
+        }
+
+        if (!data?.success) {
+          throw new Error(data?.error || "Não foi possível cadastrar.");
+        }
+
+        formMessage.style.color = "#166534";
+        formMessage.textContent =
+          data.message || "Professor cadastrado com sucesso.";
+
+        await load();
+
+        if (data.invite_sent) {
+          document.querySelector("#teacher-form").reset();
+          setTimeout(() => modal.classList.remove("open"), 1800);
+        }
+
+      } catch (error) {
+        formMessage.style.color = "#b42318";
+        formMessage.textContent =
+          error.message || "Erro ao cadastrar professor.";
+      } finally {
+        saveButton.disabled = false;
+        saveButton.textContent = "Cadastrar e enviar convite";
+      }
+    });
+
+  await load();
+</script>
+</body>
+</html>
