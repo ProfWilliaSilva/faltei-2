@@ -1,4 +1,3 @@
-
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 // CONFIGURAÇÃO SUPABASE
@@ -319,11 +318,15 @@ async function submitDiaryImport(event) {
     return;
   }
 
-  const selectedOffering = teacherOfferings.find(item => item.id === offeringId);
-  if (!selectedOffering ||
-      selectedOffering.teacher_id !== currentTeacherId ||
-      selectedOffering.active !== true) {
-    showImportStatus("A oferta selecionada não está vinculada ao seu usuário.", "error");
+  const selectedOffering = teacherOfferings.find(
+    item => item.id === offeringId
+  );
+
+  if (!selectedOffering || selectedOffering.active !== true) {
+    showImportStatus(
+      "Oferta não encontrada ou inativa.",
+      "error"
+    );
     return;
   }
 
