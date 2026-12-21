@@ -1,4 +1,3 @@
-
 import { createClient } from "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm";
 
 const SUPABASE_URL = "https://kdaesgzbshbriuirtuvw.supabase.co";
@@ -11,7 +10,8 @@ const supabase = createClient(
     auth: {
       persistSession: true,
       autoRefreshToken: true,
-      detectSessionInUrl: true
+      detectSessionInUrl: true,
+      flowType: "pkce"
     }
   }
 );
@@ -22,40 +22,132 @@ const confirmation = document.querySelector("#confirm-password");
 const button = document.querySelector("#save-button");
 const status = document.querySelector("#status");
 
+let sessionReady = false;
+let initializing = false;
+
 function showMessage(message, type = "") {
   status.textContent = message;
   status.className = type;
 }
 
-let sessionReady = false;
-
 async function initialize() {
-  // Aguarda o Supabase processar o link de convite
-  // ou recuperação de senha presente na URL.
-  const { data, error } = await supabase.auth.getSession();
+  if (initializing) return;
+  initializing = true;
 
-  if (error) {
+  try {
+    const url = new URL(window.location.href);
+    const params = url.searchParams;
+
+    // Erros enviados diretamente pelo Supabase.
+    const authError = params.get("error_description") ||
+      params.get("error");
+
+    if (authError) {
+      throw new Error(
+        params.get("error_code") === "otp_expired"
+          ? "Este link expirou ou já foi utilizado. Solicite um novo link."
+          : decodeURIComponent(authError.replace(/\+/g, " "))
+      );
+    }
+
+    // Formato PKCE: ?code=...
+    const code = params.get("code");
+
+    if (code) {
+      const { error } =
+        await supabase.auth.exchangeCodeForSession(code);
+
+      if (error) throw error;
+
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname
+      );
+    }
+
+    // Formato token_hash: ?token_hash=...&type=recovery
+    const tokenHash = params.get("token_hash");
+    const type = params.get("type");
+
+    if (tokenHash && type) {
+      const allowedTypes = ["recovery", "invite", "signup", "email"];
+
+      if (!allowedTypes.includes(type)) {
+        throw new Error("Tipo de link de autenticação inválido.");
+      }
+
+      const { error } = await supabase.auth.verifyOtp({
+        token_hash: tokenHash,
+        type
+      });
+
+      if (error) throw error;
+
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname
+      );
+    }
+
+    // Formato com tokens no fragmento da URL.
+    const hashParams = new URLSearchParams(
+      window.location.hash.substring(1)
+    );
+
+    const accessToken = hashParams.get("access_token");
+    const refreshToken = hashParams.get("refresh_token");
+
+    if (accessToken && refreshToken) {
+      const { error } = await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken
+      });
+
+      if (error) throw error;
+
+      window.history.replaceState(
+        {},
+        document.title,
+        window.location.pathname
+      );
+    }
+
+    // Conferir a sessão final.
+    const { data, error } = await supabase.auth.getSession();
+
+    if (error) throw error;
+
+    if (!data.session) {
+      throw new Error(
+        "Não foi possível validar o link. Solicite um novo e-mail."
+      );
+    }
+
+    sessionReady = true;
+
     showMessage(
-      "Não foi possível validar o link. Solicite um novo e-mail de acesso.",
+      "Link validado. Agora você pode cadastrar sua senha.",
+      "success"
+    );
+
+  } catch (error) {
+    console.error("Erro ao validar link:", error);
+
+    showMessage(
+      error.message ||
+      "Link inválido ou expirado. Solicite um novo link.",
       "error"
     );
-    return;
-  }
 
-  if (!data.session) {
-    showMessage(
-      "Link inválido ou expirado. Solicite um novo link de recuperação.",
-      "error"
-    );
-    return;
+  } finally {
+    initializing = false;
   }
-
-  sessionReady = true;
 }
 
 form.addEventListener("submit", async event => {
   event.preventDefault();
-  showMessage("");
 
   if (!sessionReady) {
     showMessage(
@@ -66,12 +158,15 @@ form.addEventListener("submit", async event => {
   }
 
   if (password.value.length < 8) {
-    showMessage("A senha deve possuir pelo menos 8 caracteres.", "error");
+    showMessage(
+      "A senha deve possuir pelo menos 8 caracteres.",
+      "error"
+    );
     return;
   }
 
   if (password.value !== confirmation.value) {
-    showMessage("As senhas informadas não são iguais.", "error");
+    showMessage("As senhas não são iguais.", "error");
     return;
   }
 
@@ -86,7 +181,7 @@ form.addEventListener("submit", async event => {
     if (error) throw error;
 
     showMessage(
-      "Senha cadastrada com sucesso! Você será direcionado ao login.",
+      "Senha cadastrada com sucesso! Redirecionando para o login...",
       "success"
     );
 
@@ -97,6 +192,8 @@ form.addEventListener("submit", async event => {
     }, 2000);
 
   } catch (error) {
+    console.error("Erro ao atualizar senha:", error);
+
     showMessage(
       error.message || "Não foi possível atualizar a senha.",
       "error"
