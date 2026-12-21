@@ -1,0 +1,130 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Faltei 2.0 | Criar nova senha</title>
+  <link rel="stylesheet" href="./styles.css">
+
+  <style>
+    .password-card {
+      width: min(100% - 32px, 480px);
+      margin: 60px auto;
+      padding: 32px;
+      background: white;
+      border-radius: 16px;
+      box-shadow: 0 8px 30px rgba(16,24,39,.08);
+    }
+
+    .password-card h1 {
+      font-size: 27px;
+      margin-bottom: 10px;
+    }
+
+    .password-card p {
+      color: #667085;
+      line-height: 1.5;
+    }
+
+    .password-card label {
+      display: block;
+      margin: 20px 0 7px;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .password-card input {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 14px;
+      border: 1px solid #d0d5dd;
+      border-radius: 9px;
+      font-size: 15px;
+    }
+
+    .password-card button {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px;
+      border: 0;
+      border-radius: 9px;
+      background: #344bd8;
+      color: white;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .password-card button:disabled {
+      opacity: .6;
+      cursor: wait;
+    }
+
+    #status {
+      margin-top: 16px;
+      font-size: 14px;
+      white-space: pre-wrap;
+    }
+
+    #status.error { color: #b42318; }
+    #status.success { color: #027a48; }
+
+    .back-link {
+      display: block;
+      margin-top: 20px;
+      text-align: center;
+      color: #344bd8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="password-card">
+    <p class="eyebrow dark">FALTEI 2.0</p>
+
+    <h1>Crie sua senha</h1>
+
+    <p>
+      Defina uma senha para acessar o portal.
+      Utilize pelo menos 8 caracteres.
+    </p>
+
+    <form id="password-form">
+      <label for="password">Nova senha</label>
+      <input
+        id="password"
+        type="password"
+        minlength="8"
+        autocomplete="new-password"
+        placeholder="Digite sua nova senha"
+        required
+      >
+
+      <label for="confirm-password">Confirme a nova senha</label>
+      <input
+        id="confirm-password"
+        type="password"
+        minlength="8"
+        autocomplete="new-password"
+        placeholder="Digite novamente"
+        required
+      >
+
+      <button id="save-button" type="submit">
+        Salvar nova senha
+      </button>
+
+      <div id="status" role="status" aria-live="polite"></div>
+    </form>
+
+    <a class="back-link" href="./index.html">
+      Voltar para o login
+    </a>
+  </main>
+
+  <script type="module" src="./redefinir-senha.js"></script>
+</body>
+</html>
