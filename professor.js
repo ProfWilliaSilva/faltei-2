@@ -20,8 +20,14 @@ const classesContent = document.querySelector("#classes-content");
 const unitsContent = document.querySelector("#units-content");
 const statusBox = document.querySelector("#status");
 const logoutButton = document.querySelector("#logout-button");
+const importForm = document.querySelector("#diary-import-form");
+const offeringSelect = document.querySelector("#offering-select");
+const diaryFileInput = document.querySelector("#diary-file");
+const diaryUploadButton = document.querySelector("#diary-upload-button");
+const importStatus = document.querySelector("#import-status");
 
 let currentTeacherId = null;
+let teacherOfferings = [];
 
 // PROTEÇÃO CONTRA HTML INDESEJADO
 function esc(value) {
@@ -86,6 +92,7 @@ async function loadTeacherData() {
     .from("course_offerings")
     .select(`
       id,
+      teacher_id,
       start_date,
       end_date,
       active,
@@ -125,6 +132,7 @@ async function loadTeacherData() {
   }
 
   const offerings = data || [];
+  teacherOfferings = offerings;
 
   // REMOVER RELACIONAMENTOS NULOS
   const validOfferings = offerings.filter(item =>
@@ -166,6 +174,7 @@ async function loadTeacherData() {
 
   renderClasses(classes);
   renderUnits(validOfferings);
+  renderOfferingOptions(validOfferings);
 
   showStatus("Dados carregados com sucesso.", "success");
 }
@@ -234,6 +243,134 @@ function renderUnits(offerings) {
     `;
   }).join("");
 }
+
+
+// =====================================================
+// IMPORTAÇÃO DE DIÁRIO PDF
+// =====================================================
+
+function showImportStatus(message, type = "") {
+  importStatus.textContent = message;
+  importStatus.className = type;
+}
+
+function renderOfferingOptions(offerings) {
+  const activeOfferings = offerings.filter(item => item.active === true);
+
+  if (!activeOfferings.length) {
+    offeringSelect.innerHTML =
+      '<option value="">Nenhuma oferta ativa disponível</option>';
+    offeringSelect.disabled = true;
+    diaryUploadButton.disabled = true;
+    return;
+  }
+
+  offeringSelect.disabled = false;
+  diaryUploadButton.disabled = false;
+
+  offeringSelect.innerHTML = `
+    <option value="">Selecione uma unidade curricular</option>
+    ${activeOfferings.map(item => {
+      const ucName = item.curricular_units?.name || "UC sem nome";
+      const className = item.classes?.name || "Turma sem nome";
+      const code = item.curricular_units?.code
+        ? ` (${item.curricular_units.code})`
+        : "";
+      return `<option value="${esc(item.id)}">${esc(ucName + code + " — " + className)}</option>`;
+    }).join("")}
+  `;
+}
+
+async function submitDiaryImport(event) {
+  event.preventDefault();
+  showImportStatus("");
+
+  const offeringId = offeringSelect.value;
+  const file = diaryFileInput.files?.[0];
+
+  if (!offeringId) {
+    showImportStatus("Selecione uma unidade curricular.", "error");
+    return;
+  }
+
+  if (!file) {
+    showImportStatus("Selecione um arquivo PDF.", "error");
+    return;
+  }
+
+  if (!file.name.toLowerCase().endsWith(".pdf") ||
+      (file.type && file.type !== "application/pdf")) {
+    showImportStatus("Selecione um arquivo PDF válido.", "error");
+    return;
+  }
+
+  if (file.size < 1 || file.size > 20 * 1024 * 1024) {
+    showImportStatus("O arquivo deve ter até 20 MB e não pode estar vazio.", "error");
+    return;
+  }
+
+  const {
+    data: { session },
+    error: sessionError
+  } = await supabase.auth.getSession();
+
+  if (sessionError || !session?.access_token) {
+    showImportStatus("Sua sessão expirou. Entre novamente no sistema.", "error");
+    return;
+  }
+
+  const selectedOffering = teacherOfferings.find(item => item.id === offeringId);
+  if (!selectedOffering ||
+      selectedOffering.teacher_id !== currentTeacherId ||
+      selectedOffering.active !== true) {
+    showImportStatus("A oferta selecionada não está vinculada ao seu usuário.", "error");
+    return;
+  }
+
+  const formData = new FormData();
+  formData.append("offering_id", offeringId);
+  formData.append("file", file);
+
+  diaryUploadButton.disabled = true;
+  diaryUploadButton.textContent = "Enviando...";
+  showImportStatus("Enviando PDF ao Supabase...");
+
+  try {
+    const response = await fetch(
+      `${SUPABASE_URL}/functions/v1/diary-import`,
+      {
+        method: "POST",
+        headers: {
+          "Authorization": `Bearer ${session.access_token}`,
+          "apikey": SUPABASE_PUBLISHABLE_KEY
+        },
+        body: formData
+      }
+    );
+
+    const result = await response.json().catch(() => ({}));
+    if (!response.ok) {
+      throw new Error(result.error || `Falha no envio (HTTP ${response.status}).`);
+    }
+
+    showImportStatus(
+      `PDF enviado e registrado com sucesso.\n` +
+      `Importação: ${result.import?.id || "não informado"}\n` +
+      `Situação: ${result.import?.status || "não informada"}\n\n` +
+      `Nenhuma frequência foi alterada.`,
+      "success"
+    );
+    importForm.reset();
+  } catch (error) {
+    console.error("Erro ao enviar diário:", error);
+    showImportStatus(error.message || "Não foi possível enviar o diário.", "error");
+  } finally {
+    diaryUploadButton.disabled = false;
+    diaryUploadButton.textContent = "Enviar diário";
+  }
+}
+
+importForm.addEventListener("submit", submitDiaryImport);
 
 // ENCERRAR SESSÃO
 logoutButton.addEventListener("click", async () => {

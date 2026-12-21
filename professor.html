@@ -173,6 +173,15 @@
       color: #027a48 !important;
     }
 
+
+    .import-form { display:grid; gap:14px; margin-top:18px; max-width:720px; }
+    .import-form label { display:block; font-size:13px; font-weight:bold; color:#344054; margin-bottom:7px; }
+    .import-form select, .import-form input[type="file"] { width:100%; padding:12px; border:1px solid #d0d5dd; border-radius:9px; background:#fff; color:#172033; font:inherit; }
+    .primary-button { justify-self:start; background:#344bd8; color:#fff; border-color:#344bd8; }
+    .primary-button:disabled { opacity:.6; cursor:not-allowed; }
+    .help-text { color:#667085; font-size:12px; line-height:1.5; }
+    #import-status { margin-top:12px; font-size:13px; white-space:pre-wrap; }
+
     @media(max-width: 850px) {
       .layout {
         grid-template-columns: 1fr;
@@ -224,6 +233,10 @@
 
     <a class="nav-item" href="#frequencia">
       Frequência
+    </a>
+
+    <a class="nav-item" href="#importar-diario">
+      Importar diário PDF
     </a>
   </aside>
 
@@ -300,6 +313,33 @@
       <p>
         Área destinada ao registro e acompanhamento da frequência.
       </p>
+    </section>
+
+    <section class="section" id="importar-diario" style="margin-top:20px">
+      <h2>Importar diário PDF</h2>
+      <p>
+        Envie o diário da unidade curricular para iniciar a conferência dos dados.
+        Nesta primeira versão, o sistema apenas armazena o PDF e registra a importação.
+        Nenhuma frequência será alterada.
+      </p>
+
+      <form id="diary-import-form" class="import-form">
+        <div>
+          <label for="offering-select">Unidade curricular / turma</label>
+          <select id="offering-select" required>
+            <option value="">Carregando suas ofertas...</option>
+          </select>
+        </div>
+        <div>
+          <label for="diary-file">Arquivo PDF</label>
+          <input id="diary-file" type="file" accept="application/pdf,.pdf" required>
+          <p class="help-text">Somente PDF. Tamanho máximo: 20 MB.</p>
+        </div>
+        <button id="diary-upload-button" class="primary-button" type="submit">
+          Enviar diário
+        </button>
+      </form>
+      <div id="import-status" role="status" aria-live="polite"></div>
     </section>
 
     <div id="status" role="status"></div>
