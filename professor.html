@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101827">
+  <title>Faltei 2.0 | Área do Professor</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f3f6fb;
+      color: #172033;
+    }
+
+    .layout {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 240px 1fr;
+    }
+
+    aside {
+      background: #101827;
+      color: white;
+      padding: 25px 17px;
+    }
+
+    .brand {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 45px;
+    }
+
+    .brand span {
+      color: #60a5fa;
+    }
+
+    .nav-label {
+      color: #98a7bd;
+      font-size: 10px;
+      font-weight: bold;
+      letter-spacing: 1.5px;
+      margin: 25px 10px 10px;
+    }
+
+    .nav-item {
+      display: block;
+      padding: 13px;
+      margin: 5px 0;
+      color: #dbe5f3;
+      text-decoration: none;
+      font-size: 13px;
+      border-radius: 9px;
+    }
+
+    .nav-item.active,
+    .nav-item:hover {
+      background: #1e3a65;
+      color: white;
+    }
+
+    main {
+      padding: 35px clamp(18px, 4vw, 55px);
+      min-width: 0;
+    }
+
+    .top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 28px;
+    }
+
+    .subtitle {
+      color: #667085;
+      font-size: 13px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid #dce2eb;
+      border-radius: 9px;
+      padding: 11px 17px;
+      background: white;
+      color: #344054;
+      font-weight: bold;
+    }
+
+    .welcome {
+      background: linear-gradient(110deg, #344bd8, #4168ed);
+      color: white;
+      padding: 30px;
+      border-radius: 15px;
+      margin-bottom: 25px;
+    }
+
+    .welcome h2 {
+      margin: 0 0 10px;
+      font-size: 22px;
+    }
+
+    .welcome p {
+      margin: 0;
+      font-size: 14px;
+      opacity: .9;
+    }
+
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 17px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      background: white;
+      border: 1px solid #e8edf4;
+      border-radius: 13px;
+      padding: 23px;
+    }
+
+    .card-label {
+      color: #667085;
+      font-size: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-number {
+      font-size: 29px;
+      font-weight: 800;
+    }
+
+    .section {
+      background: white;
+      border: 1px solid #e8edf4;
+      border-radius: 13px;
+      padding: 23px;
+    }
+
+    .section h2 {
+      margin: 0 0 10px;
+      font-size: 18px;
+    }
+
+    .section p {
+      color: #667085;
+      font-size: 13px;
+      line-height: 1.5;
+    }
+
+    #status {
+      margin-top: 15px;
+      font-size: 13px;
+      white-space: pre-wrap;
+    }
+
+    .error {
+      color: #b42318 !important;
+    }
+
+    .success {
+      color: #027a48 !important;
+    }
+
+    @media(max-width: 850px) {
+      .layout {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        padding: 16px;
+      }
+
+      .brand {
+        margin-bottom: 15px;
+      }
+
+      .cards {
+        grid-template-columns: 1fr;
+      }
+
+      .top {
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="layout">
+
+  <aside>
+    <div class="brand">FALTEI <span>2.0</span></div>
+
+    <div class="nav-label">ÁREA DO PROFESSOR</div>
+
+    <a class="nav-item active" href="./professor.html">
+      Visão geral
+    </a>
+
+    <a class="nav-item" href="#turmas">
+      Minhas turmas
+    </a>
+
+    <a class="nav-item" href="#unidades">
+      Unidades curriculares
+    </a>
+
+    <a class="nav-item" href="#alunos">
+      Meus alunos
+    </a>
+
+    <a class="nav-item" href="#frequencia">
+      Frequência
+    </a>
+  </aside>
+
+  <main>
+
+    <header class="top">
+      <div>
+        <h1>Área do Professor</h1>
+        <p class="subtitle">
+          Gestão de turmas e acompanhamento de frequência.
+        </p>
+      </div>
+
+      <button id="logout-button" type="button">
+        Sair
+      </button>
+    </header>
+
+    <section class="welcome">
+      <h2 id="welcome-name">Bem-vindo(a)!</h2>
+      <p>
+        Seu ambiente de trabalho no Faltei 2.0.
+      </p>
+    </section>
+
+    <section class="cards">
+
+      <div class="card">
+        <div class="card-label">MINHAS TURMAS</div>
+        <div class="card-number" id="total-classes">—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">UNIDADES CURRICULARES</div>
+        <div class="card-number" id="total-ucs">—</div>
+      </div>
+
+      <div class="card">
+        <div class="card-label">ALUNOS</div>
+        <div class="card-number" id="total-students">—</div>
+      </div>
+
+    </section>
+
+    <section class="section" id="turmas">
+      <h2>Minhas turmas</h2>
+      <p>
+        As turmas vinculadas ao seu cadastro serão apresentadas aqui.
+      </p>
+      <div id="classes-content">
+        Aguardando carregamento dos dados...
+      </div>
+    </section>
+
+    <section class="section" id="unidades" style="margin-top:20px">
+      <h2>Unidades curriculares</h2>
+      <p>
+        Consulte as unidades curriculares atribuídas às suas turmas.
+      </p>
+      <div id="units-content">
+        Aguardando carregamento dos dados...
+      </div>
+    </section>
+
+    <section class="section" id="alunos" style="margin-top:20px">
+      <h2>Meus alunos</h2>
+      <p>
+        A relação de alunos matriculados nas suas turmas será apresentada aqui.
+      </p>
+    </section>
+
+    <section class="section" id="frequencia" style="margin-top:20px">
+      <h2>Frequência</h2>
+      <p>
+        Área destinada ao registro e acompanhamento da frequência.
+      </p>
+    </section>
+
+    <div id="status" role="status"></div>
+
+  </main>
+</div>
+
+<script type="module" src="./professor.js"></script>
+
+</body>
+</html>
